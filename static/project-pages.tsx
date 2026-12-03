@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Bot, VolumeX, X } from 'lucide-react';
 import { institutionalPages, productUrl, siteProducts, whatsappUrl, type SiteProduct } from '../lib/site-catalog';
 import { mediaForModule } from '../lib/media';
 import ProjectVideo from './project-video';
+import ProductDetail from './product-detail';
 
 const contacts = [
   ['Paraguay', 'Asunción · EE. UU. 936', '595981405077'],
@@ -24,7 +25,8 @@ export function ProjectPage({ slug }: { slug: string }) {
       {priceOpen && <div className="cn-scope-note" role="status"><p>El precio depende del alcance de la operación. Podés pedir una cotización por WhatsApp. <a href={contact} target="_blank" rel="noopener noreferrer">Consultar por {product.name}</a></p></div>}
       <ProjectVideo id={product.id} name={product.name}/>
       <section className="cn-detail-scope"><div><h2>Qué podés resolver</h2><p>{description} Conocé las áreas de aplicación y consultá las opciones para tu operación.</p></div><div className="cn-feature-list">{product.features.map(feature => <div key={feature}><strong>{feature}</strong></div>)}</div></section>
-      <p className="cn-scope-note">{product.id === 'bioquant' ? 'Herramienta informativa de bienestar. No sustituye una consulta profesional ni realiza diagnósticos.' : 'Las funciones y condiciones se confirman según el alcance contratado.'}</p></> :
+      <ProductDetail id={product.id} name={product.name}/>
+      <p className="cn-scope-note">Las funciones y condiciones se confirman según el alcance contratado.</p></> :
       <section className="cn-saved-heading"><h1>{title}</h1><p>{description}</p>
       {slug === 'contacto' && <div className="cn-product-grid">{contacts.map(([country, city, phone]) => <article className="cn-product cn-product-copy" key={country}><h3>{country}</h3><p>{city}</p><a className="cn-primary" href={whatsappUrl('Deseo más información sobre los servicios de CARDNET', phone)} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={16}/></a></article>)}</div>}
       {slug === 'como-contratamos' && <div className="cn-feature-list">{['Evaluación de la operación', 'Configuración e instalación', 'Capacitación y prueba'].map(item => <div key={item}><strong>{item}</strong></div>)}<p>El plazo y las condiciones se confirman según el servicio. Los datos de transferencia se entregan al confirmar el pedido.</p></div>}
