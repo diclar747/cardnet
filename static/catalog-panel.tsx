@@ -4,6 +4,8 @@ import { categories } from '../lib/catalog';
 import { productUrl, siteProducts as modules, type SiteProduct as Module } from '../lib/site-catalog';
 import { media, mediaForModule } from '../lib/media';
 import ProductDetail from './product-detail';
+import { productWhatsapp } from '../lib/cardnet';
+import { contentFor } from '../lib/content';
 
 const savedKey = 'cardnet.saved-solutions.v1';
 export default function CatalogPanel() {
@@ -42,7 +44,7 @@ export default function CatalogPanel() {
   }
   const search = query.trim().toLocaleLowerCase('es');
   const filtered = modules.filter(m => (view !== 'saved' || saved.includes(m.id)) && (category === 'Todas' || category === m.category) && `${m.name} ${m.description} ${m.category}`.toLocaleLowerCase('es').includes(search));
-  const contact = `https://wa.me/595981405077?text=${encodeURIComponent(`Deseo más información sobre ${selected?.name || 'los servicios'} de CARDNET`)}`;
+  const contact = productWhatsapp(selected?.name);
   return <div className="corporate-site cn-app">
     <aside className="cn-rail"><a className="cn-rail-logo" href="/panel/" aria-label="CARDNET inicio"><img src="/pwa/icon-192-blue.png" alt=""/></a><nav aria-label="Navegación del catálogo"><button className={view === 'catalog' ? 'active' : ''} onClick={() => navigate('catalog')} aria-label="Ver catálogo" title="Catálogo"><Grid2X2 size={21}/></button><button className={view === 'saved' ? 'active' : ''} onClick={() => navigate('saved')} aria-label="Ver soluciones guardadas" title="Guardadas"><Bookmark size={21}/></button><a href="/?presentacion=1" aria-label="Presentación de CARDNET" title="Presentación"><House size={21}/></a></nav><span>CN</span></aside>
     <div className="cn-app-content"><header className="cn-app-header"><a className="cn-app-brand" href="/panel/"><img src="/pwa/icon-192-blue.png" alt=""/><span>CARDNET<small>CONNECTED TECHNOLOGY</small></span></a><div className="cn-header-location">Ecosistema <ChevronRight size={13}/><strong>{selected?.name || (view === 'saved' ? 'Guardadas' : 'Soluciones')}</strong></div><span className={`cn-connection ${online ? '' : 'is-offline'}`}>{online ? <Wifi size={14}/> : <WifiOff size={14}/>}<span>{online ? 'Conectado' : 'Sin conexión'}</span></span></header>
@@ -50,7 +52,7 @@ export default function CatalogPanel() {
         {selected ? <>
           <button className="cn-back" onClick={() => navigate(view)}><ArrowLeft size={16}/>Volver al catálogo</button>
           <section className="cn-detail-hero"><img src={mediaForModule(selected.imageId)} alt={`Imagen conceptual de ${selected.name}`}/><div className="cn-detail-overlay"><span className="cn-kicker">{selected.category}</span><h1 id="solution-title">{selected.name}</h1><p>{selected.description}</p><div className="cn-detail-actions"><a href={contact} target="_blank" rel="noopener noreferrer" className="cn-primary">Conversemos <ArrowUpRight size={17}/></a><a className="cn-glass-button" href={productUrl(selected)}>Ver ficha completa</a><button className="cn-glass-button" onClick={() => toggleSaved(selected.id)} aria-pressed={saved.includes(selected.id)}><Bookmark size={17} fill={saved.includes(selected.id) ? 'currentColor' : 'none'}/>{saved.includes(selected.id) ? 'Guardada' : 'Guardar solución'}</button></div></div></section>
-          <section className="cn-detail-scope"><div><span className="cn-kicker">UNA VISIÓN CONECTADA</span><h2>Pensada para tu operación.</h2><p>Los ejes principales de la solución. Abajo tenés todo lo que incluye; conversemos sobre lo que necesitás implementar.</p></div><div className="cn-feature-list">{selected.features.map((feature, index) => <div key={feature}><span>0{index + 1}</span><strong>{feature}</strong><Check size={18}/></div>)}</div></section>
+          <section className="cn-detail-scope"><div><span className="cn-kicker">UNA VISIÓN CONECTADA</span><h2>Pensada para tu operación.</h2><p>{contentFor(selected).body[0] ?? 'Los ejes principales de la solución. Abajo tenés todo lo que incluye.'}</p></div><div className="cn-feature-list">{selected.features.map((feature, index) => <div key={feature}><span>0{index + 1}</span><strong>{feature}</strong><Check size={18}/></div>)}</div></section>
           <ProductDetail id={selected.id} name={selected.name}/>
           <div className="cn-scope-note"><Layers3 size={18}/><p><strong>Implementación a tu medida.</strong> Las funciones, integraciones y condiciones se confirman según el alcance contratado.</p></div>
         </> : <>

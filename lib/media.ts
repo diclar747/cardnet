@@ -3,7 +3,7 @@ export const media = (name: string) => `/images/cardnet/${name}.png`;
 const moduleImages: Record<string, string> = {
   cloud:'cloud', dooh:'dooh', access:'access', bus:'mobility', works:'buildings',
   delivery:'operations', rounds:'access', parking:'mobility', club:'club', buildings:'buildings',
-  school:'schools', home:'home', visits:'operations', events:'club', attendance:'access',
+  school:'schools', home:'home', 'parking-2':'mobility', 'parking-3':'mobility', 'parking-4':'mobility', 'biopass-enterprise':'health', visits:'operations', events:'club', attendance:'access',
   smart:'ai', ai:'ai', nocash:'ai', sentinel:'operations', trip:'mobility', toll:'mobility',
   biopoint:'access', city:'hero', 'insurance-alert':'mobility', road:'mobility',
   doorvi:'buildings', 'doorvi-home':'home', bioquant:'health', barber:'barber',
@@ -11,7 +11,10 @@ const moduleImages: Record<string, string> = {
   appointments:'health', insurance:'operations', maintenance:'mobility',
 };
 
-export const mediaForModule = (id: string) => media(moduleImages[id] || 'operations');
+export const imageFor = (id: string) => moduleImages[id] || 'operations';
+export const mediaForModule = (id: string) => media(imageFor(id));
+/** Imágenes de respaldo para productos sin video. */
+export const galleryFor = (id: string) => [...new Set([imageFor(id), id === 'school' ? 'schools' : 'access', 'operations'])];
 
 export const industries = [
   { id:'club', name:'Clubes y comunidades', label:'DOORWAY CLUB', image:'club', description:'Socios, invitados, actividades y espacios compartidos.' },

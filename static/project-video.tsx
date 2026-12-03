@@ -1,17 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play, X } from 'lucide-react';
-
-// Candidates from the project brief, kept in the local preview pending review.
-const candidates: Record<string, string> = {
-  cloud: 'QpAlFxXLmII', dooh: 'MqrXFe9-qHU', bus: '29KQ7XagPE8', rounds: '6dr89zh09_M',
-  parking: 'dI0gMjmd65U', club: 'tgsJtg366MQ', buildings: '8ybon4hYFTQ', visits: '81NOBZGZdEc',
-  events: 'cqfdBp5eZOs', nocash: 'EhMOzPofJaI', trip: '7nPfAGplrM4', 'parking-2': 'JMbaMVEIjYU',
-  toll: 'D7UehwPTlAU', biopoint: 'ZZ41T1BBPHk', city: 'fbKmu1IrVVM', 'parking-3': 'BoWfreivbhM',
-  'parking-4': 'gRiEJY56HV4', road: 'pQi2-XOG-N0', doorvi: 'NwekjsbAR98', 'doorvi-home': 'U7hWpAeY5w8',
-  barber: '_6xU1p3FN4o', biopass: 'PWQSRtCLiu8', spaces: 'avHeTzh4r_E', pharmacy: 'nDrcB8Cpl1Q',
-  hospital: 'wHfik6ZldkE', 'biopass-enterprise': 'jTZ19uQYMjw', medical: 'CCbQp0aBwkY',
-  appointments: 'vqCeR9IUzHA', insurance: 'hagmPLesexE',
-};
+import { ImageIcon, Play, X } from 'lucide-react';
+import { emitVideo, track } from '../lib/analytics';
+import { media } from '../lib/media';
 
 type Player = { destroy(): void };
 type YouTubeApi = { Player: new (element: HTMLIFrameElement, options: {
@@ -48,42 +38,60 @@ function loadYouTube(): Promise<YouTubeApi> {
   return apiRequest;
 }
 
-export default function ProjectVideo({ id, name, after }: { id: string; name: string; after?: () => void }) {
-  const [preview, setPreview] = useState(false);
+/** Galería de respaldo mientras el producto no tiene video. */
+export function FallbackGallery({ images, name }: { images: string[]; name: string }) {
+  return <div className="cn-gallery" aria-label={`Imágenes de ${name}`}>{images.map(image => <img key={image} src={media(image)} alt={`Imagen conceptual: ${name}`} loading="lazy" width={1536} height={1024}/>)}</div>;
+}
+
+type Props = { productId: string; name: string; videos: string[]; labels?: string[]; gallery?: string[]; compact?: boolean; onEnded?: () => void };
+
+export default function ProjectVideo({ productId, name, videos, labels, gallery = [], compact, onEnded }: Props) {
+  const [current, setCurrent] = useState(0);
   const [opened, setOpened] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
-  const ended = useRef(after);
-  useEffect(() => { ended.current = after; }, [after]);
-  useEffect(() => { setPreview(['localhost', '127.0.0.1'].includes(window.location.hostname)); }, []);
-  const candidate = candidates[id];
+  const ended = useRef(onEnded);
+  useEffect(() => { ended.current = onEnded; }, [onEnded]);
+  const video = videos[current];
   useEffect(() => {
-    if (!opened || !candidate) return;
+    if (!opened || !video) return;
     let disposed = false;
     let player: Player | undefined;
     loadYouTube().then(api => {
       if (disposed || !frame.current) return;
       player = new api.Player(frame.current, { events: {
         onStateChange: ({ data }) => {
-          if (data === 1) window.speechSynthesis?.cancel();
-          if (data === 0) ended.current?.();
+          if (data === 1) { window.speechSynthesis?.cancel(); emitVideo({ state: 'play', productId, name }); }
+          if (data === 0) {
+            track('video_end', { product: name, video });
+            emitVideo({ state: 'ended', productId, name });
+            ended.current?.();
+          }
         },
         onError: () => setUnavailable(true),
       } });
     }).catch(() => { if (!disposed) setUnavailable(true); });
     return () => { disposed = true; player?.destroy(); };
-  }, [opened, candidate]);
+  }, [opened, video, productId, name]);
 
-  if (!preview || !candidate) return <p className="project-video-note">Podés recorrer esta solución en la ficha y las imágenes. El video está pendiente de revisión.</p>;
-  return <div className="project-video" data-cardnet-video={opened ? 'open' : undefined}>
+  if (!videos.length) return <div className="project-video is-empty">
+    <p><ImageIcon size={16}/> Este producto todavía no tiene video. Te lo mostramos en imágenes.</p>
+    {gallery.length > 0 && <FallbackGallery images={gallery} name={name}/>}
+  </div>;
+
+  return <div className={`project-video${compact ? ' is-compact' : ''}`} data-cardnet-video={opened ? 'open' : undefined}>
+    {videos.length > 1 && <div className="project-video-tabs" role="tablist" aria-label={`Videos de ${name}`}>{videos.map((id, index) => <button key={id} role="tab" aria-selected={index === current} onClick={() => { setCurrent(index); setUnavailable(false); }}>{labels?.[index] || `Video ${index + 1}`}</button>)}</div>}
     {opened ? <>
-      <button onClick={() => setOpened(false)}><X size={15}/> Cerrar video</button>
-      <div className="project-video-frame"><iframe ref={frame} title={`Video de ${name}`}
-        src={`https://www.youtube-nocookie.com/embed/${candidate}?enablejsapi=1&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`}
-        allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
-      {unavailable && <p role="status">La reproducción no pudo verificarse. Podés abrir el enlace original o seguir con la ficha.</p>}
-      <a href={`https://www.youtube.com/watch?v=${candidate}`} target="_blank" rel="noopener noreferrer">Revisar enlace original</a>
-      {after && <button onClick={() => { setOpened(false); after(); }}>Continuar después del video</button>}
-    </> : <><button onClick={() => { window.speechSynthesis?.cancel(); setUnavailable(false); setOpened(true); }}><Play size={16}/> Probar video</button><small>Enlace del análisis pendiente de verificación.</small></>}
+      <div className="project-video-frame"><iframe key={video} ref={frame} title={`Video de ${name}`}
+        src={`https://www.youtube-nocookie.com/embed/${video}?enablejsapi=1&playsinline=1&rel=0&autoplay=1&cc_load_policy=1&origin=${encodeURIComponent(window.location.origin)}`}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
+      <div className="project-video-actions">
+        <button onClick={() => setOpened(false)}><X size={15}/> Cerrar video</button>
+        {unavailable && <a href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noopener noreferrer">Ver en YouTube</a>}
+      </div>
+    </> : <button className="project-video-poster" onClick={() => { window.speechSynthesis?.cancel(); setUnavailable(false); setOpened(true); }} aria-label={`Reproducir video de ${name}`}>
+      <img src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`} alt="" loading="lazy" width={480} height={360}/>
+      <span><Play size={22} fill="currentColor"/> Ver video</span>
+    </button>}
   </div>;
 }

@@ -2,7 +2,9 @@ import Solutions from '../app/soluciones/page';
 import ThemePicker from '../app/theme-picker';
 import Pwa from '../app/pwa';
 import CatalogPanel from './catalog-panel';
-import { Cardy, ProjectLinks, ProjectPage } from './project-pages';
+import { ProjectPage } from './project-pages';
+import Cardy from './cardy';
+import CookieBanner from './cookie-banner';
 import { siteRoutes } from '../lib/site-catalog';
 
 export default function StaticApp({ path = '/' }: { path?: string }) {
@@ -10,6 +12,6 @@ export default function StaticApp({ path = '/' }: { path?: string }) {
   if (slug === 'instalar') return <><Pwa installationPage/><ThemePicker/></>;
   const content = slug === 'panel' ? <CatalogPanel/> : siteRoutes.includes(slug)
     ? <ProjectPage slug={slug}/>
-    : <><Solutions panelHref="/panel/" staticMode/><ProjectLinks/></>;
-  return <>{content}<Pwa/><ThemePicker/><Cardy/></>;
+    : <Solutions panelHref="/panel/" staticMode/>;
+  return <>{content}<Pwa/><ThemePicker/><Cardy slug={slug}/><CookieBanner/></>;
 }

@@ -1,85 +1,148 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Bot, VolumeX, X } from 'lucide-react';
-import { institutionalPages, productUrl, siteProducts, whatsappUrl, type SiteProduct } from '../lib/site-catalog';
-import { mediaForModule } from '../lib/media';
+import { ArrowLeft, ArrowUpRight, Bot, Check, Clock3, MessageCircle, Play, Tag } from 'lucide-react';
+import { institutionalPages, productUrl, siteProducts, type SiteProduct } from '../lib/site-catalog';
+import { mediaForModule, galleryFor, media } from '../lib/media';
+import { contentFor, familyProducts, priceFor, productBySlug, videoLabels, type ProductContent } from '../lib/content';
+import { productContent } from '../lib/product-content';
+import { company, hiring, institutionalSeo, privacy, terms } from '../lib/institutional';
+import { countries, publicPrices, productWhatsapp, waLink } from '../lib/cardnet';
+import { openCardy, track } from '../lib/analytics';
 import ProjectVideo from './project-video';
 import ProductDetail from './product-detail';
+import LeadForm from './lead-form';
 
-const contacts = [
-  ['Paraguay', 'Asunción · EE. UU. 936', '595981405077'],
-  ['Brasil', 'Balneário Camboriú', '5547999755875'],
-  ['Argentina', 'Buenos Aires', '5491165467431'],
-  ['Uruguay', 'Montevideo', '59898508383'],
-];
+function SiteHeader() {
+  return <header className="cn-app-header site-header"><a className="cn-app-brand" href="/"><img src="/pwa/icon-192-blue.png" alt=""/><span>CARDNET<small>CONNECTED TECHNOLOGY</small></span></a>
+    <nav aria-label="Navegación principal"><a href="/panel/">Catálogo</a><a href="/como-contratamos/">Cómo contratamos</a><a href="/empresa/">Empresa</a><a className="site-header-cta" href="/contacto/">Contacto</a></nav></header>;
+}
+
+function waClick(product?: string) { track('whatsapp_click', { product: product ?? 'general', origin: 'page' }); }
+
+function StickyActions({ product }: { product?: SiteProduct }) {
+  return <div className="cn-sticky-actions" role="region" aria-label="Acciones rápidas">
+    <button className="is-primary" onClick={() => openCardy({ productId: product?.id, step: 'price' })}><Tag size={15}/> Quiero un precio</button>
+    <a href={productWhatsapp(product?.name)} target="_blank" rel="noopener noreferrer" onClick={() => waClick(product?.name)}><MessageCircle size={15}/> WhatsApp</a>
+    <a href="/panel/"><ArrowLeft size={15}/> Ver catálogo</a>
+  </div>;
+}
+
+function Body({ content }: { content: ProductContent }) {
+  return <div className="cn-article">
+    {content.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+    {content.bullets?.map((list, index) => <div className="cn-article-list" key={index}>{list.title && <h3>{list.title}</h3>}<ul>{list.items.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul></div>)}
+    {content.disclaimer && <p className="cn-disclaimer">{content.disclaimer}</p>}
+  </div>;
+}
+
+function Chips({ title, items }: { title: string; items?: string[] }) {
+  if (!items?.length) return null;
+  return <div className="cn-chips"><h3>{title}</h3><div>{items.map(item => <span key={item}>{item}</span>)}</div></div>;
+}
+
+function ProductCards({ products }: { products: SiteProduct[] }) {
+  return <div className="cn-product-grid">{products.map(item => <article className="cn-product" key={item.id}><a href={productUrl(item)} className="cn-product-photo"><img src={mediaForModule(item.imageId)} alt={`Imagen conceptual de ${item.name}`} loading="lazy" width="800" height="450"/><span>{item.category}</span></a><a href={productUrl(item)} className="cn-product-copy"><h3>{item.name}<ArrowUpRight size={17}/></h3><p>{item.description}</p><small>Ver ficha<span>{contentFor(item).videos.length ? 'Con video' : 'Ficha'}</span></small></a></article>)}</div>;
+}
+
+function ProductView({ product }: { product: SiteProduct }) {
+  const content = contentFor(product);
+  const price = publicPrices[product.id] ? priceFor(product) : undefined;
+  const family = familyProducts(product.slug);
+  const related = siteProducts.filter(item => item.category === product.category && item.id !== product.id && !family.includes(item)).slice(0, 3);
+  return <>
+    <section className="cn-detail-hero"><img src={mediaForModule(product.imageId)} alt={`Imagen conceptual de ${product.name}`}/><div className="cn-detail-overlay"><span className="cn-kicker">{product.category}</span><h1>{product.name}</h1><p>{content.meta || product.description}</p>
+      <div className="cn-detail-actions"><button className="cn-primary" onClick={() => openCardy({ productId: product.id, step: 'price' })}>Quiero un precio</button>
+        <a className="cn-glass-button" href={productWhatsapp(product.name)} target="_blank" rel="noopener noreferrer" onClick={() => waClick(product.name)}>WhatsApp <ArrowUpRight size={16}/></a>
+        {content.videos.length > 0 && <a className="cn-glass-button" href="#video"><Play size={15}/> Ver video</a>}</div></div></section>
+    {price && <div className="cn-price-box"><Tag size={18}/><div><strong>Precio publicado</strong><p>{publicPrices[product.id]}</p></div></div>}
+    <section className="cn-product-layout">
+      <div>
+        <Body content={content}/>
+        <Chips title="Sectores donde aplica" items={content.sectors}/>
+        <Chips title="Ideal para" items={content.idealFor}/>
+      </div>
+      <aside className="cn-cardy-card" aria-label="Resumen de Cardy">
+        <span className="cn-kicker"><Bot size={14}/> CARDY TE LO RESUME</span>
+        <ol>{content.cardy.map(line => <li key={line}>{line}</li>)}</ol>
+        {content.cardyMenu && <div className="cn-cardy-menu">{content.cardyMenu.map(item => <span key={item}>{item}</span>)}</div>}
+        <button onClick={() => openCardy({ productId: product.id })}><Bot size={15}/> Que Cardy me lo cuente</button>
+      </aside>
+    </section>
+    <section id="video" className="cn-video-section"><h2>{content.videos.length > 1 ? 'Videos' : 'Video'}</h2>
+      <ProjectVideo productId={product.id} name={product.name} videos={content.videos} labels={videoLabels(content)} gallery={galleryFor(product.imageId)}/></section>
+    {family.length > 0 && <section className="cn-family"><h2>Soluciones {product.name}</h2><ProductCards products={family}/></section>}
+    <ProductDetail id={product.id} name={product.name}/>
+    <section className="cn-quote"><div><h2>¿Cuánto cuesta para tu operación?</h2><p>Sin inversión inicial: un servicio mensual según el tamaño de tu operación. Dejanos tus datos y te enviamos el valor por WhatsApp.</p></div><LeadForm product={product.name}/></section>
+    {related.length > 0 && <section className="cn-family"><h2>También te puede interesar</h2><ProductCards products={related}/></section>}
+  </>;
+}
+
+function FamilyView({ slug }: { slug: string }) {
+  const content = productContent[slug];
+  const products = familyProducts(slug);
+  return <>
+    <section className="cn-detail-hero"><img src={media('health')} alt="Imagen conceptual de Doorway Cortex"/><div className="cn-detail-overlay"><span className="cn-kicker">IA POR WHATSAPP</span><h1>Doorway Cortex</h1><p>{content.meta}</p>
+      <div className="cn-detail-actions"><button className="cn-primary" onClick={() => openCardy({})}>Que me guíe Cardy</button><a className="cn-glass-button" href={productWhatsapp('Doorway Cortex')} target="_blank" rel="noopener noreferrer" onClick={() => waClick('Doorway Cortex')}>WhatsApp <ArrowUpRight size={16}/></a></div></div></section>
+    <section className="cn-product-layout"><div><Body content={content}/></div>
+      <aside className="cn-cardy-card"><span className="cn-kicker"><Bot size={14}/> CARDY</span><ol>{content.cardy.map(line => <li key={line}>{line}</li>)}</ol><div className="cn-cardy-menu">{content.cardyMenu?.map(item => <span key={item}>{item}</span>)}</div></aside></section>
+    <section className="cn-family"><h2>Soluciones Doorway Cortex</h2><ProductCards products={products}/></section>
+  </>;
+}
+
+function Hiring() {
+  return <div className="cn-institutional">
+    <h2>Qué incluye el servicio</h2><ul className="cn-check-grid">{hiring.includes.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul>
+    <h2>Cronograma de implementación</h2><p className="cn-muted">Media de cada servicio.</p>
+    <table className="cn-table"><thead><tr><th>Etapa</th><th>Descripción</th><th>Duración estimada</th></tr></thead><tbody>{hiring.schedule.map(([stage, detail, time], index) => <tr key={stage} className={index === hiring.schedule.length - 1 ? 'is-total' : ''}><td>{stage}</td><td>{detail}</td><td>{time}</td></tr>)}</tbody></table>
+    <h2>Inversión: SIN INVERSIONES (*)</h2><p>{hiring.investment}</p><p className="cn-muted">{hiring.investmentNote}</p>
+    <h2>Precios</h2><p>{hiring.prices}</p><button className="cn-primary" onClick={() => openCardy({ step: 'price' })}>Quiero un precio</button>
+    <h2>Condiciones de pago</h2><ul className="cn-plain-list">{hiring.payment.map(item => <li key={item}>{item}</li>)}</ul>
+    <h2>Soporte</h2><p>{hiring.support}</p>
+  </div>;
+}
+
+function Contact() {
+  return <div className="cn-institutional">
+    <div className="cn-product-grid">{countries.map(c => <article className="cn-product cn-country" key={c.country}><h3>{c.flag} {c.country}</h3><p>{c.city}{c.address ? ` · ${c.address}` : ''}</p>{c.phones.map(([label, phone]) => <a key={phone} className="cn-primary" href={waLink('Hola, vengo del sitio web de Cardnet y quiero más información.', phone)} target="_blank" rel="noopener noreferrer" onClick={() => waClick(c.country)}><MessageCircle size={15}/> {label}</a>)}</article>)}</div>
+    <h2>Escribinos</h2><LeadForm withCountry/>
+    <p className="cn-muted"><Clock3 size={14}/> Horario de atención: lunes a viernes, horario comercial. El asistente Cardy responde consultas generales 24/7.</p>
+  </div>;
+}
+
+function Company() {
+  return <div className="cn-institutional">
+    <h2>Nuestra historia</h2>{company.history.map(p => <p key={p}>{p}</p>)}
+    <h2>Nuestro objetivo</h2><p>{company.goal}</p>
+    <h2>Nuestros números</h2><ul className="cn-check-grid">{company.numbers.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul>
+    <h2>Socios y aliados</h2><p>{company.partners}</p>
+    <p className="cn-motto">«{company.motto}»</p>
+  </div>;
+}
+
+function Sections({ items }: { items: { title: string; text: string }[] }) {
+  return <div className="cn-institutional">{items.map(item => <section key={item.title}><h2>{item.title}</h2><p>{item.text}</p></section>)}</div>;
+}
 
 export function ProjectPage({ slug }: { slug: string }) {
-  const product = siteProducts.find(item => item.slug === slug);
+  const product = productBySlug(slug);
+  const seo = institutionalSeo[slug];
   const page = institutionalPages[slug as keyof typeof institutionalPages];
-  const title = product?.name ?? page?.title;
-  const description = product?.description ?? page?.description;
-  const [priceOpen, setPriceOpen] = useState(false);
-  const contact = whatsappUrl(product ? `Deseo más información sobre ${product.name} de CARDNET` : 'Deseo más información sobre los servicios de CARDNET');
-  return <div className="corporate-site cn-app"><header className="cn-app-header"><a className="cn-app-brand" href="/"><img src="/pwa/icon-192-blue.png" alt=""/>CARDNET</a><a className="cn-back project-back" href="/panel/"><ArrowLeft size={16}/> Catálogo</a></header>
+  return <div className="corporate-site cn-app cn-site-page"><SiteHeader/>
     <main className="cn-app-main">
-      {product ? <><section className="cn-detail-hero"><img src={mediaForModule(product.imageId)} alt={`Imagen conceptual de ${product.name}`}/><div><span className="cn-kicker">{product.category}</span><h1>{title}</h1><p>{description}</p><div className="cn-detail-actions"><button className="cn-primary" onClick={() => setPriceOpen(!priceOpen)} aria-expanded={priceOpen}>Quiero un precio</button><a className="cn-glass-button" href={contact} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={16}/></a></div></div></section>
-      {priceOpen && <div className="cn-scope-note" role="status"><p>El precio depende del alcance de la operación. Podés pedir una cotización por WhatsApp. <a href={contact} target="_blank" rel="noopener noreferrer">Consultar por {product.name}</a></p></div>}
-      <ProjectVideo id={product.id} name={product.name}/>
-      <section className="cn-detail-scope"><div><h2>Qué podés resolver</h2><p>{description} Conocé las áreas de aplicación y consultá las opciones para tu operación.</p></div><div className="cn-feature-list">{product.features.map(feature => <div key={feature}><strong>{feature}</strong></div>)}</div></section>
-      <ProductDetail id={product.id} name={product.name}/>
-      <p className="cn-scope-note">Las funciones y condiciones se confirman según el alcance contratado.</p></> :
-      <section className="cn-saved-heading"><h1>{title}</h1><p>{description}</p>
-      {slug === 'contacto' && <div className="cn-product-grid">{contacts.map(([country, city, phone]) => <article className="cn-product cn-product-copy" key={country}><h3>{country}</h3><p>{city}</p><a className="cn-primary" href={whatsappUrl('Deseo más información sobre los servicios de CARDNET', phone)} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={16}/></a></article>)}</div>}
-      {slug === 'como-contratamos' && <div className="cn-feature-list">{['Evaluación de la operación', 'Configuración e instalación', 'Capacitación y prueba'].map(item => <div key={item}><strong>{item}</strong></div>)}<p>El plazo y las condiciones se confirman según el servicio. Los datos de transferencia se entregan al confirmar el pedido.</p></div>}
-      {slug === 'empresa' && <p>CARDNET desarrolla soluciones de nube, publicidad digital, accesos, inteligencia artificial, pagos y supervisión. Cuenta con presencia comercial en Paraguay, Brasil, Argentina y Uruguay.</p>}
-      {slug === 'privacidad' && <p>Esta versión guarda preferencias y soluciones en tu dispositivo. Si abrís WhatsApp, continuás en un servicio externo. El aviso completo está pendiente de revisión.</p>}
-      {slug === 'terminos' && <p>El catálogo informa el alcance previsto de los servicios. Las condiciones finales se acuerdan al contratar. Los términos completos están pendientes de revisión.</p>}
-      {slug === 'doorway-cortex' && <ul>{siteProducts.filter(item => item.slug.startsWith('cortex-')).map(item => <li key={item.id}><a href={productUrl(item)}>{item.name}</a></li>)}</ul>}</section>}
+      {product ? <ProductView product={product}/> : slug === 'doorway-cortex' ? <FamilyView slug={slug}/> :
+      <section className="cn-saved-heading"><h1>{seo?.h1 ?? page?.title}</h1><p>{seo?.lead ?? page?.description}</p>
+        {slug === 'como-contratamos' && <Hiring/>}
+        {slug === 'contacto' && <Contact/>}
+        {slug === 'empresa' && <Company/>}
+        {slug === 'privacidad' && <Sections items={privacy}/>}
+        {slug === 'terminos' && <Sections items={terms}/>}
+      </section>}
       <ProjectLinks/>
     </main>
+    <StickyActions product={product}/>
   </div>;
 }
 
 export function ProjectLinks() {
-  return <nav className="project-links" aria-label="Información de CARDNET">
-    <a href="/panel/">Catálogo</a><a href="/como-contratamos/">Cómo contratamos</a><a href="/contacto/">Contacto</a><a href="/empresa/">Empresa</a><a href="/privacidad/">Privacidad</a><a href="/terminos/">Términos</a>
-  </nav>;
-}
-
-const needs = ['Infraestructura', 'Accesos e IoT', 'Movilidad', 'Operaciones', 'Cortex', 'Salud'];
-
-export function Cardy() {
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<'text' | 'voice'>();
-  const [need, setNeed] = useState('');
-  const [product, setProduct] = useState<SiteProduct>();
-  const [answer, setAnswer] = useState('');
-  const speak = (message: string) => {
-    if (mode !== 'voice' || !('speechSynthesis' in window) || document.querySelector('[data-cardnet-video=open]')) return;
-    window.speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(message);
-    voice.lang = 'es-PY';
-    window.speechSynthesis.speak(voice);
-  };
-  useEffect(() => () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }, []);
-  function close() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setOpen(false);
-  }
-  return <>
-    <button className="cardy-launch" onClick={() => setOpen(true)} aria-expanded={open}><Bot size={20}/> Cardy</button>
-    {open && <section className="cardy-panel" aria-label="Asistente Cardy">
-      <header><Bot size={23}/><div><strong>Cardy</strong><small>Guía de soluciones CARDNET</small></div><button onClick={close} aria-label="Cerrar Cardy"><X size={18}/></button></header>
-      <div className="cardy-content">
-        {!mode ? <><p>¡Hola! Soy Cardy. ¿Cómo preferís recorrer el catálogo?</p><button onClick={() => setMode('text')}>Guía escrita</button><button onClick={() => setMode('voice')}>Guía con voz</button><a href="/panel/">Explorar por mi cuenta</a></> :
-          <>{mode === 'voice' && <button onClick={() => { window.speechSynthesis?.cancel(); setMode('text'); }}><VolumeX size={15}/> Silenciar</button>}
-          {!need ? <><p>¿Qué te interesa resolver?</p>{needs.map(item => <button key={item} onClick={() => setNeed(item)}>{item}</button>)}</> :
-          !product ? <><p>Elegí una solución de {need}.</p>{siteProducts.filter(item => item.category === need).map(item => <button key={item.id} onClick={() => { setProduct(item); speak(`${item.name}. ${item.description} ${item.features.join('. ')}`); }}>{item.name}</button>)}<button onClick={() => setNeed('')}>Otros sectores</button></> :
-          <><strong>{product.name}</strong><p>{product.description}</p><ul>{product.features.map(item => <li key={item}>{item}</li>)}</ul>
-            <ProjectVideo key={product.id} id={product.id} name={product.name} after={() => setAnswer('¿Qué te gustaría consultar ahora? Podés pedir un precio, revisar la implementación o elegir otra solución.')}/>
-            <a href={productUrl(product)}>Ver ficha</a><button onClick={() => { const reply = 'La cotización depende del alcance. Podés consultar por WhatsApp.'; setAnswer(reply); speak(reply); }}>Quiero un precio</button>
-            <a href="/como-contratamos/">Cómo se implementa</a><a href={whatsappUrl(`Deseo más información sobre ${product.name}`)} target="_blank" rel="noopener noreferrer">Hablar por WhatsApp</a>
-            <button onClick={() => { window.speechSynthesis?.cancel(); setProduct(undefined); setAnswer(''); }}>Ver otra solución</button>{answer && <p role="status">{answer}</p>}</>}</>}
-      </div>
-    </section>}
-  </>;
+  return <footer className="project-footer"><nav className="project-links" aria-label="Información de CARDNET">
+    <a href="/">Inicio</a><a href="/panel/">Catálogo</a><a href="/doorway-virtual/">Doorway Virtual</a><a href="/doorway-cortex/">Doorway Cortex</a><a href="/como-contratamos/">Cómo contratamos</a><a href="/contacto/">Contacto</a><a href="/empresa/">Empresa</a><a href="/privacidad/">Privacidad</a><a href="/terminos/">Términos</a>
+  </nav><p>© CARDNET Ltda. · Innovación. Seguridad. Tecnología. · Paraguay · Brasil · Argentina · Uruguay</p></footer>;
 }

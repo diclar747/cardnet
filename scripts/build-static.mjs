@@ -18,6 +18,11 @@ try {
   const { themeInitialization } = await server.ssrLoadModule('/lib/themes.ts');
   const template = await readFile(path.join(root, 'dist/index.html'), 'utf8');
   const { siteRoutes, siteProducts, institutionalPages } = await server.ssrLoadModule('/lib/site-catalog.ts');
+  const { productContent } = await server.ssrLoadModule('/lib/product-content.ts');
+  const { institutionalSeo } = await server.ssrLoadModule('/lib/institutional.ts');
+  const { SITE_ORIGIN } = await server.ssrLoadModule('/lib/cardnet.ts');
+  const homeSeo = { title: 'Cardnet Ltda. | Accesos, cobros y seguridad con IoT, IA y Nube', description: 'Desde 2005 en Paraguay, Brasil, Argentina y Uruguay: control de accesos con QR y biometría, IA para cámaras, nube, DOOH, pagos digitales y asistentes por WhatsApp.' };
+  const sitemap = [];
   projectRoutes = siteRoutes;
   const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   for (const directory of ['', 'soluciones', 'panel', 'instalar', ...siteRoutes]) {
@@ -26,16 +31,27 @@ try {
     await mkdir(output, { recursive: true });
     const product = siteProducts.find(item => item.slug === directory);
     const page = institutionalPages[directory];
-    const title = product?.name ?? page?.title;
-    const description = product?.description ?? page?.description;
+    const content = productContent[directory];
+    const seo = institutionalSeo[directory];
+    const title = content?.seoTitle || seo?.seoTitle || (product?.name ?? page?.title ? `${product?.name ?? page?.title} | Cardnet` : directory === '' ? homeSeo.title : undefined);
+    const description = content?.meta || seo?.meta || product?.description || page?.description || (directory === '' ? homeSeo.description : undefined);
+    const canonical = directory === 'soluciones' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route}`;
     let html = template;
     if (title && description) {
-      html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)} | CARDNET</title>`);
+      html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
       html = html.replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escapeHtml(description)}">`);
+      const image = `${SITE_ORIGIN}/images/cardnet/hero.png`;
+      const jsonLd = product ? { '@context': 'https://schema.org', '@type': 'Service', name: product.name, description, serviceType: product.category, url: canonical, areaServed: ['PY', 'BR', 'AR', 'UY'], provider: { '@type': 'Organization', name: 'Cardnet Ltda.', url: SITE_ORIGIN } }
+        : { '@context': 'https://schema.org', '@type': 'Organization', name: 'Cardnet Ltda.', url: SITE_ORIGIN, foundingDate: '2005', slogan: 'Innovación. Seguridad. Tecnología.', address: { '@type': 'PostalAddress', streetAddress: 'EE. UU. 936', addressLocality: 'Asunción', addressCountry: 'PY' }, contactPoint: { '@type': 'ContactPoint', telephone: '+595976291499', contactType: 'sales', areaServed: ['PY', 'BR', 'AR', 'UY'], availableLanguage: ['es', 'pt'] } };
+      const head = `<link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>`;
+      html = html.replace('</head>', () => `${head}</head>`);
+      if (!['panel', 'instalar', 'soluciones'].includes(directory)) sitemap.push(canonical);
     }
     await writeFile(path.join(output, 'index.html'), html.replace('<!--appearance-->', `<script>${themeInitialization}</script>`).replace('<!--app-->', () => render(route)));
   }
-  console.log(`Publicación estática lista: ${siteRoutes.length + 4} páginas.`);
+  await writeFile(path.join(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map(url => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(path.join(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
+  console.log(`Publicación estática lista: ${siteRoutes.length + 4} páginas, sitemap con ${sitemap.length} URLs.`);
 } finally { await server.close(); }
 
 const assets = (await readdir(path.join(root, 'dist/assets'))).map(name => `/assets/${name}`);
@@ -52,7 +68,7 @@ await writeFile(path.join(root, 'dist/sw.js'), swTemplate.replace('__VERSION__',
 
 // Compatibility with cd.com.py's checkout-root publication. dist remains the
 // preferred standalone artifact; these copies make either document root work.
-for (const entry of ['index.html', 'assets', 'images', 'panel', 'soluciones', 'instalar', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'offline.html', 'pwa', ...projectRoutes]) {
+for (const entry of ['index.html', 'assets', 'images', 'panel', 'soluciones', 'instalar', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'offline.html', 'pwa', 'sitemap.xml', 'robots.txt', ...projectRoutes]) {
   await cp(path.join(root, 'dist', entry), path.join(root, entry), { recursive: true });
 }
 console.log('Compatibilidad de hosting: HTML y recursos compilados preparados también en la raíz.');
