@@ -1,6 +1,8 @@
 // Configuración global del sitio según «10-10-2026 Proyecto Web Cardnet»
 // (documento de proyecto, partes 1 a 5).
 
+import { approved } from './validation';
+
 export const SITE_ORIGIN = 'https://cardnet.cd.com.py';
 
 /** Línea comercial para leads: todos los botones y mensajes de Cardy (§B.8). */
@@ -18,16 +20,21 @@ export const productWhatsapp = (product?: string) =>
 export const stats = [
   { value: 'Desde 2005', label: 'acompañando empresas' },
   { value: '4 países', label: 'Paraguay, Brasil, Argentina y Uruguay' },
-  { value: '+2.300', label: 'clientes activos' },
-  { value: '+2.600', label: 'servidores' },
-  { value: '+46.000', label: 'aplicaciones alojadas' },
-  { value: '250+', label: 'ómnibus con pantallas DOOH' },
+  ...(approved.cifras ? [
+    { value: '+2.300', label: 'clientes activos' },
+    { value: '+2.600', label: 'servidores' },
+    { value: '+46.000', label: 'aplicaciones alojadas' },
+    { value: '250+', label: 'ómnibus con pantallas DOOH' },
+  ] : [
+    { value: '6 líneas', label: 'nube, IoT, IA, pagos y seguridad' },
+    { value: '24/7', label: 'Cardy responde tus consultas' },
+  ]),
 ];
 
 /** Respuestas fijas de Cardy (Parte 1, §0). */
 export const cardyAnswers = {
-  implementation: 'Rápido: 20 min de evaluación inicial, 35 min de instalación de la APP y 35 min de capacitación con prueba del portal. En unas 2 horas ya está funcionando, sin inversiones.',
-  genericPrice: 'Trabajamos sin inversión inicial: pagás solo un servicio mensual, que depende del tamaño de tu operación (cantidad de usuarios, puntos de acceso o sedes). Incluye APP, portal administrativo, configuraciones, reportes en línea y soporte, y queda funcionando en unas 2 horas. Dejame tu nombre y WhatsApp y te enviamos el valor exacto para tu caso hoy mismo.',
+  implementation: `Rápido: 20 min de evaluación inicial, 35 min de instalación de la APP y 35 min de capacitación con prueba del portal. En unas 2 horas ya está funcionando${approved.sinInversiones ? ', sin inversiones' : ''}.`,
+  genericPrice: `${approved.sinInversiones ? 'Trabajamos sin inversión inicial: pagás solo un servicio mensual' : 'Trabajamos con un servicio mensual'}, que depende del tamaño de tu operación (cantidad de usuarios, puntos de acceso o sedes). Incluye APP, portal administrativo, configuraciones, reportes en línea y soporte, y queda funcionando en unas 2 horas. Dejame tu nombre y WhatsApp y te enviamos el valor exacto para tu caso hoy mismo.`,
   noVideo: 'Este no tiene video todavía, pero te lo resumo en pasos y, si querés, te comunico con un asesor.',
   videoStart: 'Te dejo el video. Quedo en silencio y te pregunto por acá cuando termine.',
   afterVideo: '¿Te quedó claro? ¿Qué necesitás?',

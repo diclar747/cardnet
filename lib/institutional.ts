@@ -1,10 +1,23 @@
 // Páginas institucionales — Parte 5 del documento de proyecto (§41 a §44).
+import { approved, redact } from './validation';
 
 export const institutionalSeo: Record<string, { h1: string; seoTitle: string; meta: string; lead: string }> = {
+  soluciones: {
+    h1: 'Líneas de solución',
+    seoTitle: 'Líneas de solución: Nube, DOOH, Doorway, IA, NOCASH y Centinela | Cardnet',
+    meta: 'Conocé las seis líneas de Cardnet: Cloud Cardnet, DOOH, Doorway Virtual, Inteligencia Artificial, NOCASH y Centinela Remota, más Doorway Cortex por WhatsApp.',
+    lead: '',
+  },
+  productos: {
+    h1: 'Productos',
+    seoTitle: 'Catálogo de productos: accesos, cobros, seguridad e IA | Cardnet',
+    meta: 'Todas las soluciones de Cardnet en un catálogo filtrable por familia, sector y necesidad: estacionamientos, edificios, colegios, salud, seguridad y más.',
+    lead: '',
+  },
   'como-contratamos': {
     h1: 'Cómo contratamos',
     seoTitle: 'Cómo contratar: implementación en 90 minutos | Cardnet',
-    meta: 'Evaluación, instalación y capacitación en una sola sesión: tu servicio funciona en aproximadamente 90 minutos. Sin inversiones iniciales.',
+    meta: `Evaluación, instalación y capacitación en una sola sesión: tu servicio funciona en aproximadamente 90 minutos.${approved.sinInversiones ? ' Sin inversiones iniciales.' : ''}`,
     lead: 'Evaluación, instalación y capacitación en una sola sesión: tu servicio funciona en aproximadamente 90 minutos.',
   },
   contacto: {
@@ -43,11 +56,14 @@ export const hiring = {
   ],
   investment: 'Nuestras soluciones operan bajo modelo de servicio mensual, sin compra de equipos ni obras de infraestructura en la mayoría de los casos.',
   investmentNote: '(*) Aplica a las soluciones 100% digitales (software y servicios en la nube). Los productos con componentes físicos (BioPoint Pro, Centinela Remota, escáner Bio-Cuántico, pantallas DOOH) se cotizan por separado.',
-  prices: 'El costo mensual depende del tamaño y tipo de tu operación. Elegí el servicio en el catálogo y tocá «Quiero un precio». Los productos con precio publicado lo muestran directamente: Doorway Estacionamiento II, 3% sobre facturación; Doorway Estacionamiento III, Gs. 2.500.000 + IVA.',
+  prices: 'El costo mensual depende del tamaño y tipo de tu operación. Elegí el servicio en el catálogo y tocá «Quiero un precio».'
+    + [approved.precioEstacionamientoII && 'Doorway Estacionamiento II, 3% sobre facturación', approved.precioEstacionamientoIII && 'Doorway Estacionamiento III, Gs. 2.500.000 + IVA'].filter(Boolean).map((item, index, all) => `${index ? '; ' : ' Los productos con precio publicado lo muestran directamente: '}${item}${index === all.length - 1 ? '.' : ''}`).join(''),
   payment: [
     'El pago de los servicios de Cardnet Ltda. es por mes adelantado, con vencimiento el 10 de cada mes.',
-    'El no pago en fecha implica una multa del 2% y un interés del 1% mensual a prorrata.',
-    'Pasados 60 días corridos de impago, se produce la cancelación del servicio.',
+    ...(approved.condicionesPago ? [
+      'El no pago en fecha implica una multa del 2% y un interés del 1% mensual a prorrata.',
+      'Pasados 60 días corridos de impago, se produce la cancelación del servicio.',
+    ] : ['Las condiciones por atraso y cancelación se detallan en la propuesta comercial.']),
     'Medio de pago: transferencia bancaria. Te enviamos los datos de pago por factura y por WhatsApp al confirmar el pedido.',
   ],
   support: 'El portal administrativo incluye reportes en línea permanentes, y nuestro equipo acompaña la operación desde Asunción, Balneário Camboriú, Buenos Aires y Montevideo.',
@@ -57,9 +73,11 @@ export const company = {
   history: [
     'Cardnet nace en 2005 en Paraguay con su producto estrella CARDNET RECARGABLE, utilizado inicialmente para acceso a internet y luego para eliminar el dinero físico en escuelas y colegios. Con el tiempo habilitamos CARDNET DOOH: pantallas de TV en más de 250 ómnibus de Asunción y alrededores. Luego nos expandimos a Uruguay, Argentina y Brasil.',
     'Hoy Cardnet desarrolla productos y servicios de IoT con sus propios softwares en seis líneas: Cloud Cardnet, DOOH, Doorway Virtual, Inteligencia Artificial, NOCASH y Centinela Remota.',
-  ],
+  ].map(paragraph => redact(paragraph)),
   goal: 'Ser el proveedor líder de soluciones tecnológicas integrales e innovadoras para la gestión eficiente y segura de personas, activos y procesos en diversos entornos, a través del desarrollo y aplicación de tecnologías de Internet de las Cosas (IoT), Inteligencia Artificial y Cloud Computing.',
-  numbers: ['+2.300 clientes finales activos', '+2.600 servidores automatizados', '+46.000 aplicaciones alojadas', 'Pantallas DOOH en 250+ ómnibus', 'Operación en 4 países'],
+  numbers: approved.cifras
+    ? ['+2.300 clientes finales activos', '+2.600 servidores automatizados', '+46.000 aplicaciones alojadas', 'Pantallas DOOH en 250+ ómnibus', 'Operación en 4 países']
+    : ['Más de 20 años de trayectoria (desde 2005)', 'Operación en 4 países', 'Seis líneas de solución con software propio', 'Pantallas DOOH en ómnibus de Asunción y alrededores'],
   partners: 'Trabajamos junto a configr, midhaz e iMedicina, y con comunidades fuertes que crecen juntas: nuestro objetivo es apoyar a campeones en sus desafíos digitales.',
   motto: 'Innovación. Seguridad. Tecnología.',
 };
@@ -76,8 +94,10 @@ export const privacy: { title: string; text: string }[] = [
 export const terms: { title: string; text: string }[] = [
   { title: 'Alcance del catálogo', text: 'Las fichas describen las soluciones de Cardnet y su funcionamiento. Las funciones, integraciones y condiciones finales se confirman en la propuesta según el alcance contratado.' },
   { title: 'Contratación', text: 'Cada servicio se activa después de la evaluación inicial, la instalación del aplicativo y la capacitación. Los productos con componentes físicos se cotizan por separado.' },
-  { title: 'Precios', text: 'Salvo los productos con precio publicado, el costo mensual se informa en la cotización según el tamaño y tipo de operación.' },
-  { title: 'Condiciones de pago', text: 'Pago mensual adelantado con vencimiento el 10 de cada mes. El atraso genera una multa del 2% y un interés del 1% mensual a prorrata. Con 60 días corridos de impago se cancela el servicio.' },
+  { title: 'Precios', text: 'Salvo los productos con precio publicado (si los hay), el costo mensual se informa en la cotización según el tamaño y tipo de operación.' },
+  { title: 'Condiciones de pago', text: approved.condicionesPago
+    ? 'Pago mensual adelantado con vencimiento el 10 de cada mes. El atraso genera una multa del 2% y un interés del 1% mensual a prorrata. Con 60 días corridos de impago se cancela el servicio.'
+    : 'Pago mensual adelantado con vencimiento el 10 de cada mes. Las condiciones por atraso y cancelación se detallan en la propuesta comercial.' },
   { title: 'Medios de pago', text: 'Transferencia bancaria. Cardnet nunca publica números de cuenta en este sitio: los datos de pago se envían por factura y WhatsApp al confirmar el pedido.' },
   { title: 'Contacto', text: 'Para cualquier consulta sobre estas condiciones escribinos por los canales publicados en Contacto.' },
 ];

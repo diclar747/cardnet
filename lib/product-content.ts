@@ -388,7 +388,7 @@ export const productContent: Record<string, ProductContent> = {
     cardy: [
       'Doorway Home convierte tu celular en el control total de tu casa: puertas, portones, ventanas, luces, riego y piscinas, todo desde la palma de tu mano.',
       'Compartís accesos con tu familia, recibís alertas si algo se abre o hay un atropello, y todo queda en historial que no caduca nunca, con doble contraseña y geolocalización.',
-      '¿Vemos el video de Doorway Car, la versión para tu vehículo y garaje?',
+      'También existe Doorway Car, la variante para tu vehículo y garaje: su alcance se está definiendo, así que te la cuenta un asesor. ¿Te comunico con uno?',
     ],
     videos: [],
     videoNote: 'Doorway Car: URL faltante en el catálogo ("DOORWAYCAR") — el webbero debe dejar hueco y Cardy ofrece la galería hasta que se grabe',
@@ -462,8 +462,8 @@ export const productContent: Record<string, ProductContent> = {
       'cqfdBp5eZOs',
     ],
   },
-  'doorway-reloj-marcador': {
-    slug: 'doorway-reloj-marcador',
+  'reloj-marcador-sin-reloj': {
+    slug: 'reloj-marcador-sin-reloj',
     seoTitle: 'Reloj Marcador sin Reloj: asistencia con QR | Cardnet',
     meta: 'Control de entrada y salida de trabajadores con QR en obras, comercios, oficinas, supermercados, industrias y hospitales. Sin reloj, sin tarjetas, sin planillas.',
     body: [
@@ -560,8 +560,8 @@ export const productContent: Record<string, ProductContent> = {
     videoNote: 'Versión PT: 7jVF8JOQwnw',
     price: 'El costo depende del tamaño de tu flota. ¿Me dejás tu nombre, WhatsApp y cuántos móviles tenés? Un asesor te confirma hoy mismo.',
   },
-  'doorway-estacionamiento-2': {
-    slug: 'doorway-estacionamiento-2',
+  'doorway-estacionamiento-ii': {
+    slug: 'doorway-estacionamiento-ii',
     seoTitle: 'Doorway Estacionamiento II: acceso y cobro 100% digital | Cardnet',
     meta: 'Sin APP, sin tótems, sin tickets ni inversión. Entrada, pago y salida en 3 escaneos de QR. Costo: 3% sobre la facturación.',
     body: [
@@ -752,8 +752,8 @@ export const productContent: Record<string, ProductContent> = {
     ],
     price: 'Se implementa por zonas o ciudades completas en modelo SaaS. ¿Me dejás tu nombre, WhatsApp y tu municipio u organización? Un asesor arma la propuesta.',
   },
-  'doorway-estacionamiento-3': {
-    slug: 'doorway-estacionamiento-3',
+  'doorway-estacionamiento-iii': {
+    slug: 'doorway-estacionamiento-iii',
     seoTitle: 'Doorway Estacionamiento III: la Era del SIN | Cardnet',
     meta: 'Sin cámaras, sin barreras, sin cajeros, sin tótems, sin insumos: solo rentabilidad. El celular del cliente es la llave y la billetera. 2.500.000 Gs + IVA.',
     body: [
@@ -799,8 +799,8 @@ export const productContent: Record<string, ProductContent> = {
     // Documento: "pendiente confirmar redacción exacta con el cliente"
     price: 'La inversión es de 2.500.000 Gs + IVA por entrada o salida, con el 70% del saldo abonado al término. Entrega en 30 días. ¿Te paso los detalles a tu WhatsApp? Dejame tu nombre y número.',
   },
-  'doorway-estacionamiento-4': {
-    slug: 'doorway-estacionamiento-4',
+  'doorway-estacionamiento-iv': {
+    slug: 'doorway-estacionamiento-iv',
     seoTitle: 'Doorway Estacionamiento IV: control de estacionamientos gratuitos | Cardnet',
     meta: 'Para playas de uso gratuito: control de acceso-salida con QR y CI/RUC, filtro de intrusos 24/7, trazabilidad legal y datos de tus clientes.',
     body: [
@@ -1399,8 +1399,8 @@ export const productContent: Record<string, ProductContent> = {
     ],
     price: 'El costo depende del modelo (centro médico propio o marca blanca). ¿Me dejás tu nombre, WhatsApp y tu organización? Un asesor te lo detalla.',
   },
-  'cortex-reserva-consultas': {
-    slug: 'cortex-reserva-consultas',
+  'cortex-reserva-consultas-medicas': {
+    slug: 'cortex-reserva-consultas-medicas',
     seoTitle: 'Reserva de Consultas Médicas con IA por WhatsApp',
     meta: 'Agendamiento con IA que entiende voz y texto en varios idiomas. Turnos confirmados con pago, recordatorios y cero ausencias.',
     body: [

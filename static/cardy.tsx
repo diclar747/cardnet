@@ -130,7 +130,7 @@ export default function Cardy({ slug = '' }: { slug?: string }) {
 
   if (step.kind === 'welcome') {
     options.push({ label: 'Que me guíes', primary: true, run: () => { answer('Que me guíes'); setStep({ kind: 'mode' }); say('Perfecto. ¿Cómo preferís que te cuente: escrito, con voz, o solo videos?'); } });
-    options.push({ label: 'Explorar solo', href: '/panel/', run: () => undefined });
+    options.push({ label: 'Explorar solo', href: '/productos/', run: () => undefined });
     options.push({ label: 'Solo videos', run: () => chooseMode('videos', 'Solo videos') });
   } else if (step.kind === 'mode') {
     options.push({ label: 'Escrito', primary: true, run: () => chooseMode('text', 'Escrito') });
@@ -138,7 +138,7 @@ export default function Cardy({ slug = '' }: { slug?: string }) {
     options.push({ label: 'Solo videos', run: () => chooseMode('videos', 'Solo videos') });
   } else if (step.kind === 'needs') {
     needs.forEach((need, index) => options.push({ label: `${need.icon} ${need.label}`, run: () => { answer(need.label); setStep({ kind: 'products', need: index }); say(`Estas son las soluciones de ${need.label.toLowerCase()}. ¿Cuál te cuento?`); } }));
-    options.push({ label: 'Ver todo el catálogo', href: '/panel/', run: () => undefined });
+    options.push({ label: 'Ver todo el catálogo', href: '/productos/', run: () => undefined });
   } else if (step.kind === 'products') {
     needs[step.need].ids.map(id => productById(id)).filter((item): item is SiteProduct => Boolean(item))
       .forEach(product => options.push({ label: product.name, run: () => { answer(product.name); showProduct(product); } }));

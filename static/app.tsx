@@ -12,6 +12,6 @@ export default function StaticApp({ path = '/' }: { path?: string }) {
   if (slug === 'instalar') return <><Pwa installationPage/><ThemePicker/></>;
   const content = slug === 'panel' ? <CatalogPanel/> : siteRoutes.includes(slug)
     ? <ProjectPage slug={slug}/>
-    : <Solutions panelHref="/panel/" staticMode/>;
+    : <Solutions panelHref="/productos/" staticMode/>;
   return <>{content}<Pwa/><ThemePicker/><Cardy slug={slug}/><CookieBanner/></>;
 }
